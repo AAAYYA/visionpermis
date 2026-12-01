@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VisionPermis, espace direction</title>
+<style>
+:root{--ink:#102A43;--ink2:#334E68;--muted:#627D98;--faint:#9FB3C8;--line:#E3E9F0;--bg:#F4F7FA;--soft:#F1F5F9;
+--teal:#18B7A0;--teald:#0C7F6F;--tealbg:#E6F7F4;--cyan:#29C6D1;--amber:#F59E0B;--amberd:#9A6200;--amberbg:#FFF4DE;--red:#D64545;--redbg:#FCEBEB;--green:#1F9D78}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.logo svg{width:30px;height:30px;flex:none}
+.logo span{color:var(--teal)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 14px;border-radius:9px;font-weight:600;font-size:13.5px;background:var(--ink);color:#fff;white-space:nowrap}
+.btn:hover{background:#0B2036}
+.btn.pri{background:var(--teal);color:#fff}.btn.pri:hover{background:#12A590}
+.btn.sec{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.btn.sec:hover{background:var(--soft)}
+.btn.sm{height:30px;padding:0 10px;font-size:12.5px;border-radius:7px}
+.btn.block{width:100%;height:46px;font-size:15px;border-radius:12px}
+.btn .ico{width:17px;height:17px}
+
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--ink2)}
+.tag:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.tag.plain:before{display:none}
+.tag.green{background:var(--tealbg);color:var(--teald)}.tag.amber{background:var(--amberbg);color:var(--amberd)}.tag.red{background:var(--redbg);color:var(--red)}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(16,42,67,.04)}
+.card .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 0}
+.card .hd h2{font-size:15px;font-weight:650}
+.card .bd{padding:14px 18px 18px}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:10px 18px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 18px;border-bottom:1px solid var(--soft);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}tr.click:hover td{background:#FAFCFD}
+.r{text-align:right}
+
+.av{width:34px;height:34px;border-radius:50%;background:#DCEEFB;color:#1B4B72;display:inline-grid;place-items:center;font-weight:700;font-size:12.5px;flex:none}
+.av.t{background:var(--tealbg);color:var(--teald)}
+.who{display:flex;align-items:center;gap:10px}
+.who b{display:block;font-weight:600;white-space:nowrap}
+
+.meter{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--teal);border-radius:3px}
+.meter i.low{background:var(--amber)}
+.skill{margin-bottom:14px}.skill:last-child{margin-bottom:0}
+.skill div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-bottom:6px}
+.skill b{white-space:nowrap}
+
+/* Lecteur de séquence */
+.vid{position:relative;border-radius:12px;overflow:hidden;background:#0B1B2B;aspect-ratio:1026/403}
+.vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 60%}
+.vid.playing img{animation:drive 6s ease-in-out infinite alternate}
+@keyframes drive{to{transform:scale(1.07)}}
+.vid .box{position:absolute;border:2px solid;border-radius:4px}
+.vid .box span{position:absolute;right:-2px;bottom:100%;padding:1px 6px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap;border-radius:3px 3px 0 0}
+.vid .lane{position:absolute;inset:0;width:100%;height:100%}
+.vid .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:8px 10px;font-size:11px;font-weight:600;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);background:linear-gradient(rgba(0,0,0,.35),transparent)}
+.vid .pp{position:absolute;inset:0;display:grid;place-items:center}
+.vid .pp span{width:56px;height:56px;border-radius:50%;background:rgba(16,42,67,.72);display:grid;place-items:center;color:#fff}
+.vid .pp .ico{width:24px;height:24px;fill:#fff;stroke:none;margin-left:3px}
+.vid.playing .pp span{opacity:0}
+.vid .prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}
+.vid .prog i{display:block;height:100%;width:0;background:var(--teal)}
+.vid.playing .prog i{width:100%;transition:width 12s linear}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fact{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:var(--soft);font-size:12.5px;font-weight:600}
+.fact small{font-weight:500;color:var(--muted);font-size:12px}
+.fact.bad{background:var(--redbg);color:var(--red)}.fact.ok{background:var(--tealbg);color:var(--teald)}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;font-weight:600;font-size:13.5px;opacity:0;pointer-events:none;transition:.2s;z-index:50;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(16,42,67,.25)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast .ico{color:var(--teal);width:18px;height:18px}
+@media (prefers-reduced-motion:reduce){.vid.playing img{animation:none}}
+.shell{display:grid;grid-template-columns:244px 1fr;min-height:100vh}
+.side{background:var(--ink);color:#fff;display:flex;flex-direction:column;padding:20px 14px;position:sticky;top:0;height:100vh}
+.side .logo{padding:0 8px 22px}
+.nav a{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:9px;color:#B8C7D6;font-weight:550;margin-bottom:2px}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav a[aria-current=page]{background:rgba(24,183,160,.16);color:#fff}
+.nav a[aria-current=page] .ico{color:var(--teal)}
+.nav .n{margin-left:auto;background:var(--amber);color:#3d2700;font-size:11px;font-weight:700;border-radius:9px;padding:1px 7px}
+.side .foot{margin-top:auto;padding:14px 10px 0;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px;color:#9FB3C8}
+.side .foot b{display:block;color:#fff;font-size:13.5px;font-weight:600}
+.bar{display:flex;align-items:center;gap:16px;padding:18px 32px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.bar .sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:9px;background:var(--soft);color:var(--muted);width:260px}
+.search input{border:0;background:none;outline:0;width:100%;color:var(--ink)}
+.icobtn{position:relative;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;color:var(--ink2)}
+.icobtn:hover{background:var(--soft)}
+.icobtn i{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid #fff}
+.content{padding:26px 32px 48px;max-width:1320px}
+.grid{display:grid;gap:18px}
+.k4{grid-template-columns:repeat(4,1fr)}.g21{grid-template-columns:2fr 1fr}.g11{grid-template-columns:1fr 1fr}.g32{grid-template-columns:3fr 2fr}
+.mb{margin-bottom:18px}
+.kpi{padding:16px 18px}
+.kpi .l{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.kpi .l .ico{width:17px;height:17px}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:6px 0 2px}
+.kpi .d{font-size:12.5px;color:var(--muted)}
+.up{color:var(--teald);font-weight:600}
+.map{border-radius:10px;overflow:hidden;display:block;width:100%}
+.todo li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--soft)}
+.todo li:last-child{border-bottom:0;padding-bottom:0}
+.todo .b{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--soft);color:var(--ink2)}
+.todo .b.amber{background:var(--amberbg);color:var(--amberd)}.todo .b.green{background:var(--tealbg);color:var(--teald)}
+.todo .b .ico{width:17px;height:17px}
+.todo p{font-weight:550}.todo .btn{margin-top:8px}
+.gantt{display:grid;grid-template-columns:150px 1fr;row-gap:10px;align-items:center;font-size:13px}
+.gantt .track{position:relative;height:26px;background:var(--soft);border-radius:6px}
+.gantt .track i{position:absolute;top:3px;bottom:3px;border-radius:4px;background:var(--teal)}
+.gantt .track i.idle{background:var(--amber)}.gantt .track i.next{background:#BFE9E2}
+.gantt .now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.gantt .hrs{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.banner{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:var(--amberbg);color:#5C3B00}
+.banner .ico{color:var(--amberd)}
+.chips{display:flex;gap:8px}
+.chip{height:32px;padding:0 12px;border-radius:16px;font-weight:600;font-size:13px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink2)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+.tbar{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.tbar .search{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.roi td:last-child{text-align:right;font-weight:650}
+.roi tr.tot td{border-top:2px solid var(--ink);font-size:16px;font-weight:700}
+.pos{color:var(--teald)}.neg{color:var(--red)}
+.rowline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--soft)}
+.rowline:last-child{border-bottom:0}
+.idx{display:grid;grid-template-columns:38px 90px;gap:8px;align-items:center}
+@media (max-width:1100px){.k4{grid-template-columns:1fr 1fr}.g21,.g11,.g32{grid-template-columns:1fr}.search{width:180px}}
+@media (max-width:760px){.shell{grid-template-columns:1fr}.side{position:static;height:auto}.side .foot{display:none}.bar{padding:14px 16px;flex-wrap:wrap}.content{padding:16px}.card{overflow:auto}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const IMG_ROAD="road.jpg";
+/* Tarifs et hypothèses (modifiable) */
+const PRIX_ABO=109, VEHICULES=5, FAMILLES=25, PRIX_AAC=25, GAIN_CARBURANT=25, GAIN_ASSURANCE=20;
+const ECOLE='École de conduite Horizon', JOUR='Vendredi 27 novembre';
+
+const P={home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',car:'M5 17h14M4 17v-4l2-5a2 2 0 0 1 2-1h8a2 2 0 0 1 2 1l2 5v4M7 17v2M17 17v2M5 13h14',
+users:'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 20v-1a4 4 0 0 0-3-3.9M15.5 4.1a3.5 3.5 0 0 1 0 6.8',
+heart:'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',shield:'M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM9 12l2 2 4-4',
+chart:'M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-7',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',play:'M7 4l13 8-13 8z',bell:'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-4-4',chev:'M9 6l6 6-6 6',back:'M15 6l-6 6 6 6',check:'M5 12l5 5 9-10',alert:'M12 4l9 16H3zM12 10v4M12 17v.5',
+route:'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7',
+bulb:'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0',
+book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11',euro:'M17 6a7 7 0 1 0 0 12M4 10h9M4 14h9',video:'M3 7h12v10H3zM15 10l6-3v10l-6-3',
+send:'M4 12l16-8-6 16-3-7z',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3'};
+const ic=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const LOGO=`<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#18B7A0"/><path d="M8 10l8 13 8-13" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 9v5" stroke="#102A43" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const logo=()=>`<div class="logo">${LOGO}<div>Vision<span>Permis</span></div></div>`;
+const euro=n=>(n<0?'− ':'')+Math.abs(Math.round(n)).toLocaleString('fr-FR')+' €';
+const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2);
+const av=(n,c='')=>`<span class="av ${c}">${ini(n)}</span>`;
+const prenom=n=>n.split(' ')[0];
+const tone=s=>s>=75?'green':s>=60?'amber':'red';
+
+/* Types de séquences : traduction pédagogique d'un événement */
+const TYPES={
+ ligne:{sev:'red',titre:'Franchissement de ligne',court:'Ligne franchie',v:42,lieu:'Bd de Magenta',
+  ctx:'42 km/h, courbe à gauche, voie de gauche libre. 3e fois en 4 leçons.',interp:'Contrôle latéral insuffisant en courbe',comp:'Positionnement du véhicule',c:0,
+  exo:'Regarder loin dans la courbe',conseil:'En courbe, porte ton regard vers la sortie du virage, pas juste devant le capot. La voiture suit le regard.',
+  neutre:'La voiture a mordu la ligne de gauche dans une courbe.',facts:[['Regard','près du capot','bad'],['Trajectoire','écart de 40 cm','bad'],['Clignotant','non requis','']]},
+ distance:{sev:'amber',titre:'Distance de sécurité trop courte',court:'Distance courte',v:68,lieu:'Quai de Jemmapes',
+  ctx:'68 km/h, 0,9 seconde derrière le véhicule de devant pendant 14 secondes.',interp:'Freinage du trafic mal anticipé',comp:'Partage de la route',c:2,
+  exo:'La règle des 2 secondes',conseil:'Choisis un repère fixe. Quand la voiture de devant le passe, compte « un crocodile, deux crocodiles » avant de le passer aussi.',
+  neutre:'La voiture a suivi le véhicule de devant à moins d\'une seconde.',facts:[['Intervalle','0,9 s','bad'],['Durée','14 s',''],['Freinage','aucun','']]},
+ angle:{sev:'red',titre:'Angle mort non contrôlé',court:'Angle mort',v:50,lieu:'Av. de Flandre',
+  ctx:'Changement de voie à 50 km/h, clignotant mis, aucune rotation de la tête.',interp:'Prise d\'information incomplète avant de se déporter',comp:'Changement de direction',c:1,
+  exo:'Routine rétro, clignotant, angle mort',conseil:'Avant chaque déport : rétro intérieur, rétro extérieur, clignotant, puis un vrai coup d\'œil par-dessus l\'épaule.',
+  neutre:'Un changement de voie s\'est fait sans coup d\'œil dans l\'angle mort.',facts:[['Rétroviseurs','contrôlés','ok'],['Clignotant','activé','ok'],['Angle mort','non contrôlé','bad']]},
+ suivi:{sev:'green',titre:'Distance de sécurité maintenue',court:'Bonne distance',v:64,lieu:'Bd périphérique',
+  ctx:'64 km/h, intervalle de 2,4 secondes tenu pendant 3 minutes de trafic dense.',interp:'Bonne anticipation du trafic',comp:'Partage de la route',c:2,
+  exo:'Point validé',conseil:'C\'est exactement la bonne distance. Garde ce réflexe quand le trafic se resserre.',
+  neutre:'La distance de sécurité a été tenue dans un trafic dense.',facts:[['Intervalle','2,4 s','ok'],['Durée','3 min','ok'],['Allure','régulière','ok']]},
+ voie:{sev:'green',titre:'Changement de voie réussi',court:'Changement de voie',v:55,lieu:'Av. Jean Jaurès',
+  ctx:'55 km/h, contrôles complets, créneau de 4 secondes.',interp:'Routine de contrôle complète',comp:'Changement de direction',c:1,
+  exo:'Point validé',conseil:'Rétros, clignotant, angle mort : tout y est. À refaire pareil à chaque fois.',
+  neutre:'Un changement de voie a été fait avec tous les contrôles.',facts:[['Rétroviseurs','contrôlés','ok'],['Clignotant','activé','ok'],['Angle mort','contrôlé','ok']]}
+};
+const COMP=['Maîtriser le véhicule','Circuler en conditions normales','Conditions difficiles et partage de la route','Conduite autonome, sûre et économique'];
+const ELEVES=[
+ {nom:'Léa Martin',f:'AAC',h:18,lecon:12,score:72,idx:68,mp:1,ev:[[8,'ligne'],[19,'distance'],[27,'suivi'],[34,'angle'],[46,'voie']],comp:[82,71,58,64],histo:[54,58,61,60,66,69,70,72]},
+ {nom:'Hugo Bernard',f:'B',h:28,lecon:24,score:88,idx:91,mp:0,ev:[[14,'voie'],[31,'distance'],[49,'suivi']],comp:[94,90,83,86],histo:[70,74,78,80,83,85,86,88]},
+ {nom:'Inès Moreau',f:'AAC',h:24,lecon:19,score:81,idx:84,mp:1,ev:[[11,'angle'],[25,'suivi'],[40,'voie']],comp:[90,84,72,78],histo:[62,66,70,73,75,78,80,81]},
+ {nom:'Tom Leroy',f:'AAC',h:6,lecon:6,score:49,idx:47,mp:1,ev:[[6,'ligne'],[17,'ligne'],[29,'distance'],[41,'angle']],comp:[55,42,30,35],histo:[38,41,40,44,47,49]},
+ {nom:'Emma Lefèvre',f:'AAC',h:11,lecon:9,score:61,idx:52,mp:1,ev:[[9,'distance'],[22,'ligne'],[38,'voie']],comp:[70,58,44,50],histo:[45,48,52,55,57,58,60,61]},
+ {nom:'Nathan Garcia',f:'AAC',h:20,lecon:17,score:77,idx:73,mp:1,ev:[[12,'suivi'],[30,'angle']],comp:[86,78,66,70],histo:[58,62,65,69,71,74,76,77]},
+ {nom:'Sarah Cohen',f:'AAC',h:16,lecon:13,score:70,idx:64,mp:1,ev:[[10,'angle'],[33,'distance']],comp:[80,70,55,62],histo:[50,55,58,62,64,67,69,70]},
+ {nom:'Camille Dubois',f:'B',h:14,lecon:11,score:66,idx:58,mp:0,ev:[],comp:[76,64,50,57],histo:[]},
+ {nom:'Lucas Fontaine',f:'B',h:31,lecon:27,score:85,idx:89,mp:0,ev:[],comp:[92,88,80,82],histo:[]},
+ {nom:'Chloé Mercier',f:'AAC',h:9,lecon:8,score:58,idx:45,mp:0,ev:[],comp:[66,55,40,46],histo:[]},
+ {nom:'Yanis Haddad',f:'B',h:22,lecon:19,score:79,idx:76,mp:0,ev:[],comp:[88,80,68,72],histo:[]},
+ {nom:'Jules Perrin',f:'AAC',h:26,lecon:22,score:83,idx:86,mp:1,ev:[],comp:[91,86,75,80],histo:[]}
+];
+const reco=i=>i>=80?['Prêt à être présenté','green']:i>=60?['Encore quelques leçons','amber']:['Trop tôt',''];
+
+/* Image de la séquence + détections */
+const BOX={distance:[47.8,37,15.4,34,'0,9 s'],suivi:[47.8,37,15.4,34,'2,4 s'],angle:[86,37,14,29,'Voie de droite'],voie:[86,37,14,29,'Voie libre, 4 s']};
+function video(type,playing,time){
+  const t=TYPES[type],col={red:'#D64545',amber:'#F59E0B',green:'#1F9D78'}[t.sev],b=BOX[type];
+  const det=b?`<div class="box" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%;border-color:${col}"><span style="background:${col}">${b[4]}</span></div>`
+   :`<svg class="lane" viewBox="0 0 1026 403" preserveAspectRatio="none"><path d="M300 350L470 228" stroke="${col}" stroke-width="7" stroke-linecap="round" opacity=".9"/></svg><div class="box" style="left:26%;top:60%;width:14%;height:26%;border-color:${col}"><span style="background:${col}">Ligne franchie</span></div>`;
+  return `<div class="vid ${playing?'playing':''}"><img src="${IMG_ROAD}" alt="Vue caméra route : ${t.titre}" style="${type==='ligne'?'object-position:30% 50%':''}">${det}
+   <div class="hud"><span>${time?time+', ':''}${t.lieu}</span><span class="num">${t.v} km/h</span></div>
+   <button class="pp" data-act="play" aria-label="${playing?'Mettre en pause':'Lire la séquence'}"><span>${ic('play')}</span></button><div class="prog"><i></i></div></div>`;
+}
+const facts=type=>`<div class="facts">${TYPES[type].facts.map(f=>`<span class="fact ${f[2]}"><small>${f[0]}</small>${f[1]}</span>`).join('')}</div>`;
+const meters=v=>COMP.map((c,i)=>`<div class="skill"><div><span>${c}</span><b class="num">${v[i]} %</b></div><div class="meter"><i class="${v[i]<60?'low':''}" style="width:${v[i]}%"></i></div></div>`).join('');
+function lineChart(d,w=320,h=120){
+  const mn=Math.min(...d)-8,mx=Math.max(...d)+6,x=i=>14+i*(w-28)/(d.length-1),y=v=>h-22-(v-mn)/(mx-mn)*(h-40);
+  const pts=d.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Score de ${d[0]} à ${d[d.length-1]} sur ${d.length} leçons">
+   <polygon points="${x(0)},${h-22} ${pts} ${x(d.length-1)},${h-22}" fill="#18B7A0" opacity=".1"/><polyline points="${pts}" fill="none" stroke="#18B7A0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+   ${d.map((v,i)=>i===d.length-1?`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="#fff" stroke="#18B7A0" stroke-width="2.5"/><text x="${x(i)}" y="${y(v)-10}" text-anchor="end" font-size="12" font-weight="700" fill="#102A43">${v}</text>`:'').join('')}
+   <text x="${x(0)}" y="${y(d[0])-9}" font-size="11" fill="#627D98">${d[0]}</text>
+   <line x1="14" x2="${w-14}" y1="${h-22}" y2="${h-22}" stroke="#E3E9F0"/><text x="14" y="${h-6}" font-size="11" fill="#627D98">Leçon ${1}</text><text x="${w-14}" y="${h-6}" text-anchor="end" font-size="11" fill="#627D98">Dernière leçon</text></svg>`;
+}
+function ring(v,size=92,stroke=9,track='#1E3F5E'){const r=(size-stroke)/2,c=2*Math.PI*r;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${track}" stroke-width="${stroke}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#18B7A0" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${v/100*c} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`}
+
+function toast(t){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}
+  e.innerHTML=ic('check')+t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
+
+/* Mini routeur par ancre : #/ecran/param */
+const UI={play:false};
+function startApp(routes,shell,def){
+  const draw=()=>{const hh=location.hash.replace(/^#\/?/,'')||def,cut=hh.search(/[-\/]/),name=cut<0?hh:hh.slice(0,cut),arg=cut<0?undefined:hh.slice(cut+1);const fn=routes[name]||routes[def];
+    document.getElementById('app').innerHTML=shell(name in routes?name:def,fn(arg),arg);
+    if(UI.play)requestAnimationFrame(()=>{const v=document.querySelector('.vid');if(v){v.classList.remove('playing');void v.offsetWidth;v.classList.add('playing')}})};
+  window.redraw=draw;
+  window.addEventListener('hashchange',()=>{UI.play=false;draw();window.scrollTo(0,0);const s=document.querySelector('.scroll');if(s)s.scrollTop=0});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-toast],[data-act]');if(!b)return;const d=b.dataset;
+    if(d.toast)toast(d.toast);
+    if(d.act==='play'){UI.play=!UI.play;draw()}
+    else if(d.act&&window.ACT&&ACT[d.act]){ACT[d.act](d);draw()}
+    if(d.go){location.hash='#'+d.go}});
+  draw();
+}
+
+const VEH=[
+ {m:'Renault Clio V',p:'GK-214-TR',etat:'lecon',cours:'Léa Martin, depuis 14:00',km:1840,conso:5.4,ral:38,x:150,y:112,plan:[[8,12],[14,15,'now'],[16,18,'next']]},
+ {m:'Peugeot 208',p:'GM-507-QA',etat:'lecon',cours:'Hugo Bernard, depuis 14:00',km:2110,conso:5.1,ral:22,x:432,y:86,plan:[[9,12],[13,15,'now'],[15,17,'next']]},
+ {m:'Renault Clio V',p:'GH-931-LD',etat:'lecon',cours:'Inès Moreau, depuis 14:30',km:1650,conso:5.6,ral:41,x:330,y:246,plan:[[8,11],[14.5,15,'now'],[15.5,18.5,'next']]},
+ {m:'Peugeot 208',p:'GR-062-BX',etat:'ralenti',cours:'À l\'arrêt, moteur allumé depuis 12 min',km:1420,conso:6.2,ral:96,x:508,y:214,plan:[[8,10],[11,13],[14.8,15,'idle'],[16,19,'next']]},
+ {m:'Toyota Yaris Hybride',p:'GT-388-NP',etat:'parking',cours:'Prochaine leçon à 16:00',km:980,conso:4.1,ral:12,x:262,y:170,plan:[[9,11],[16,18,'next']]}
+];
+const ETAT={lecon:['En leçon','green'],ralenti:['Moteur au ralenti','amber'],parking:['À l\'agence','']};
+const FAM=[['Léa Martin','Sophie Martin','mars 2026',1240],['Inès Moreau','David Moreau','janvier 2026',2310],['Tom Leroy','Anne Leroy','octobre 2026',180],['Emma Lefèvre','Marc Lefèvre','août 2026',640],
+ ['Nathan Garcia','Elena Garcia','avril 2026',1720],['Sarah Cohen','Nathalie Cohen','mai 2026',1105],['Jules Perrin','Olivier Perrin','décembre 2025',2680],['Manon Girard','Céline Girard','juin 2026',930]];
+const F={filtre:'tous'};
+window.ACT={filtre:d=>F.filtre=d.v};
+const NAV=[['accueil','home','Vue d\'ensemble'],['flotte','car','Flotte'],['eleves','users','Élèves'],['parents','heart','Mode Parents'],['rentabilite','euro','Rentabilité'],['confidentialite','shield','Confidentialité']];
+const abo=PRIX_ABO*VEHICULES, aac=FAMILLES*PRIX_AAC, carb=GAIN_CARBURANT*VEHICULES, ass=GAIN_ASSURANCE*VEHICULES, net=aac+carb+ass-abo;
+
+function shell(cur,body){
+  return `<div class="shell"><aside class="side">${logo()}
+   <nav class="nav" aria-label="Navigation principale">${NAV.map(n=>`<a href="#${n[0]}" ${n[0]===cur?'aria-current="page"':''}>${ic(n[1])}${n[2]}${n[0]==='flotte'?'<span class="n">1</span>':''}</a>`).join('')}</nav>
+   <div class="foot"><b>${ECOLE}</b>Paris 10e, ${VEHICULES} véhicules</div></aside>
+  <div><header class="bar"><div><h1>${NAV.find(n=>n[0]===cur)[2]}</h1><div class="muted small">${JOUR}, 14:58</div></div><span class="sp"></span>
+   <label class="search">${ic('search')}<input placeholder="Rechercher un élève, un véhicule" aria-label="Rechercher"></label>
+   <button class="icobtn" aria-label="Notifications" data-go="flotte">${ic('bell')}<i></i></button>
+   <div class="who">${av('Claire Dumont','t')}<div><b>Claire Dumont</b><span class="muted small">Gérante</span></div></div></header>
+  <div class="content">${body}</div></div></div>`;
+}
+const kpi=(i,l,v,d)=>`<div class="card kpi"><div class="l">${ic(i)}${l}</div><div class="v num">${v}</div><div class="d">${d}</div></div>`;
+const veh=v=>`<div><b>${v.m}</b><div class="muted small num">${v.p}</div></div>`;
+
+function carte(){
+  const col={lecon:'#18B7A0',ralenti:'#F59E0B',parking:'#627D98'};
+  return `<svg class="map" viewBox="0 0 600 320" role="img" aria-label="Carte de la flotte : 3 véhicules en leçon, 1 au ralenti, 1 à l'agence">
+  <rect width="600" height="320" fill="#E9EEF3"/><rect x="40" y="200" width="120" height="80" rx="10" fill="#D3EBDD"/><rect x="455" y="18" width="110" height="52" rx="10" fill="#D3EBDD"/>
+  <path d="M215 -10C240 80 205 150 235 220S260 300 250 340" fill="none" stroke="#BFE3EE" stroke-width="16"/>
+  <g stroke="#fff" stroke-linecap="round" fill="none"><g stroke-width="11"><path d="M-10 130L610 96"/><path d="M-10 262L610 226"/><path d="M96 -10L132 330"/><path d="M372 -10L402 330"/></g>
+  <g stroke-width="5"><path d="M-10 62L610 34"/><path d="M-10 196L610 162"/><path d="M-10 306L610 286"/><path d="M26 -10L52 330"/><path d="M176 -10L196 330"/><path d="M296 -10L322 330"/><path d="M462 -10L490 330"/><path d="M548 -10L572 330"/><path d="M120 120L300 300"/><path d="M400 110L560 10"/></g></g>
+  <g font-size="10" fill="#829AB1" font-weight="600"><text x="12" y="148">Bd de Magenta</text><text x="420" y="278">Av. Jean Jaurès</text><text x="232" y="20">Canal Saint-Martin</text></g>
+  <g transform="translate(262,170)"><rect x="-34" y="18" width="68" height="18" rx="9" fill="#102A43"/><text y="31" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Agence</text></g>
+  ${VEH.map(v=>`<g transform="translate(${v.x},${v.y})">${v.etat==='lecon'?`<circle r="19" fill="${col[v.etat]}" opacity=".22"/>`:''}<circle r="12" fill="${col[v.etat]}" stroke="#fff" stroke-width="3"/>
+   <path d="M-5 2h10M-6 2v-2.5l1.5-3h9l1.5 3V2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+   ${v.etat!=='parking'?`<rect x="16" y="-10" width="76" height="20" rx="5" fill="#fff" stroke="#D9E2EC"/><text x="54" y="4" text-anchor="middle" font-size="10.5" font-weight="700" fill="#102A43">${v.p}</text>`:''}</g>`).join('')}</svg>`;
+}
+function barres(){
+  const d=[['Lun',21],['Mar',24],['Mer',19],['Jeu',23],['Ven',14],['Sam',0]],W=520,H=190,bw=46,gap=(W-40-bw*6)/5;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Heures de conduite par jour cette semaine">
+  ${[0,10,20].map(t=>`<line x1="30" x2="${W}" y1="${150-t*5.4}" y2="${150-t*5.4}" stroke="#EEF2F6"/><text x="0" y="${154-t*5.4}" font-size="11" fill="#627D98">${t} h</text>`).join('')}
+  ${d.map((r,i)=>{const x=40+i*(bw+gap),h=r[1]*5.4;return `<rect x="${x}" y="${150-h}" width="${bw}" height="${Math.max(h,0)}" rx="5" fill="${i===4?'#8FDCD1':'#18B7A0'}"/>
+   ${r[1]?`<text x="${x+bw/2}" y="${144-h}" text-anchor="middle" font-size="12" font-weight="700" fill="#102A43">${r[1]}</text>`:''}<text x="${x+bw/2}" y="172" text-anchor="middle" font-size="12" fill="#627D98">${r[0]}</text>`}).join('')}</svg>`;
+}
+function tableIdx(list){
+  return `<table><tr><th>Élève</th><th>Heures</th><th>Indice examen</th><th>Recommandation</th></tr>${list.map(e=>{const r=reco(e.idx);
+   return `<tr><td><div class="who">${av(e.nom)}<b>${e.nom}</b></div></td><td class="num">${e.h} h</td><td><div class="idx"><b class="num">${e.idx} %</b><div class="meter"><i class="${e.idx<60?'low':''}" style="width:${e.idx}%"></i></div></div></td><td><span class="tag ${r[1]}">${r[0]}</span></td></tr>`}).join('')}</table>`;
+}
+
+const routes={
+accueil:()=>`
+ <div class="grid k4 mb">
+  ${kpi('car','Véhicules en leçon','3 sur '+VEHICULES,'Taux de sortie de 60 % en ce moment')}
+  ${kpi('clock','Heures de conduite cette semaine','101 h','<span class="up">+ 6 h</span> par rapport à la semaine dernière')}
+  ${kpi('heart','Familles en Mode Parents',FAMILLES,'<span class="up">+ 3</span> ce mois, '+euro(aac)+' de revenus')}
+  ${kpi('euro','Bilan net du mois','+ '+euro(net),'Abonnement VisionPermis déduit')}
+ </div>
+ <div class="grid g21 mb">
+  <section class="card"><div class="hd"><h2>Flotte en temps réel</h2><a class="btn sec sm" href="#flotte">Voir la flotte</a></div><div class="bd">${carte()}
+   <div style="display:flex;gap:16px;margin-top:12px;flex-wrap:wrap"><span class="tag green">En leçon, 3</span><span class="tag amber">Moteur au ralenti, 1</span><span class="tag">À l'agence, 1</span></div></div></section>
+  <section class="card"><div class="hd"><h2>À traiter</h2><span class="tag plain">4</span></div><div class="bd"><ul class="todo">
+   <li><span class="b amber">${ic('alert')}</span><div><p>Peugeot 208 GR-062-BX, moteur au ralenti depuis 12 min</p><button class="btn sec sm" data-toast="Rappel envoyé sur la tablette du véhicule">Envoyer un rappel</button></div></li>
+   <li><span class="b green">${ic('check')}</span><div><p>4 élèves sont prêts à être présentés à l'examen</p><a class="btn sec sm" href="#eleves">Voir les élèves</a></div></li>
+   <li><span class="b">${ic('shield')}</span><div><p>1 accord parental en attente, Chloé Mercier</p><a class="btn sec sm" href="#confidentialite">Relancer</a></div></li>
+   <li><span class="b">${ic('euro')}</span><div><p>Facture de novembre disponible, ${euro(abo)} HT</p><a class="btn sec sm" href="#rentabilite">Ouvrir</a></div></li></ul></div></section>
+ </div>
+ <div class="grid g11">
+  <section class="card"><div class="hd"><h2>Heures de conduite</h2><span class="muted small">Semaine du 23 novembre</span></div><div class="bd">${barres()}</div></section>
+  <section class="card"><div class="hd"><h2>Les plus proches de l'examen</h2><a class="btn sec sm" href="#eleves">Tous les élèves</a></div>${tableIdx([...ELEVES].sort((a,b)=>b.idx-a.idx).slice(0,4))}</section>
+ </div>`,
+
+flotte:()=>`
+ <div class="banner mb">${ic('alert')}<div style="flex:1"><b>Moteur au ralenti depuis 12 min.</b> Peugeot 208 GR-062-BX, à l'arrêt rue La Fayette. Une alerte part au-delà de 10 min.</div><button class="btn sm" data-toast="Rappel envoyé sur la tablette du véhicule">Envoyer un rappel</button></div>
+ <section class="card mb"><div class="hd"><h2>Véhicules</h2><span class="muted small">Données du mois de novembre</span></div>
+  <table style="margin-top:8px"><tr><th>Véhicule</th><th>État</th><th>En ce moment</th><th class="r">Distance</th><th class="r">Consommation</th><th class="r">Temps au ralenti</th><th>Caméra</th></tr>
+  ${VEH.map(v=>`<tr><td>${veh(v)}</td><td><span class="tag ${ETAT[v.etat][1]}">${ETAT[v.etat][0]}</span></td><td>${v.cours}</td><td class="r num">${v.km.toLocaleString('fr-FR')} km</td><td class="r num">${v.conso.toLocaleString('fr-FR')} L/100</td>
+   <td class="r num ${v.ral>60?'neg':''}"><b>${v.ral} min</b></td><td><span class="tag green">Connectée</span></td></tr>`).join('')}</table></section>
+ <section class="card"><div class="hd"><h2>Occupation aujourd'hui</h2><div style="display:flex;gap:10px"><span class="tag green">Leçon</span><span class="tag amber">Ralenti</span><span class="tag plain" style="background:#BFE9E2;color:var(--teald)">Réservé</span></div></div><div class="bd">
+  <div class="gantt"><span></span><div class="hrs num">${[8,10,12,14,16,18,20].map(h=>`<span>${h} h</span>`).join('')}</div>
+  ${VEH.map(v=>`<div><b>${v.m.split(' ').slice(1).join(' ')}</b> <span class="muted small num">${v.p.slice(0,6)}</span></div><div class="track">${v.plan.map(s=>`<i class="${s[2]==='idle'?'idle':s[2]==='next'?'next':''}" style="left:${(s[0]-8)/12*100}%;width:${(s[1]-s[0])/12*100}%"></i>`).join('')}<span class="now" style="left:${7/12*100}%"></span></div>`).join('')}</div>
+  <p class="muted small" style="margin-top:14px">Taux de sortie moyen aujourd'hui : 58 %. Le créneau 12 h à 14 h reste le moins utilisé.</p></div></section>`,
+
+eleves:()=>{const f=F.filtre,L=ELEVES.filter(e=>f==='tous'||(f==='aac'&&e.f==='AAC')||(f==='b'&&e.f==='B')||(f==='pret'&&e.idx>=80));
+ return `<section class="card"><div class="tbar"><label class="search">${ic('search')}<input id="q" placeholder="Filtrer par nom" aria-label="Filtrer par nom"></label>
+  <div class="chips">${[['tous','Tous'],['aac','Conduite accompagnée'],['b','Permis B'],['pret','Prêts à présenter']].map(c=>`<button class="chip" data-act="filtre" data-v="${c[0]}" aria-pressed="${f===c[0]}">${c[1]}</button>`).join('')}</div>
+  <span style="flex:1"></span><span class="muted small">${L.length} élèves</span></div>
+  <table><tr><th>Élève</th><th>Formule</th><th class="r">Heures</th><th class="r">Score de conduite</th><th>Indice examen</th><th>Mode Parents</th><th>Recommandation</th></tr>
+  ${L.map(e=>{const r=reco(e.idx);return `<tr data-n="${e.nom.toLowerCase()}"><td><div class="who">${av(e.nom)}<div><b>${e.nom}</b><span class="muted small">Leçon n° ${e.lecon}</span></div></div></td><td>${e.f==='AAC'?'Conduite accompagnée':'Permis B'}</td><td class="r num">${e.h} h</td><td class="r num"><b>${e.score}</b> / 100</td>
+   <td><div class="idx"><b class="num">${e.idx} %</b><div class="meter"><i class="${e.idx<60?'low':''}" style="width:${e.idx}%"></i></div></div></td><td>${e.mp?'<span class="tag green">Actif</span>':e.f==='AAC'?'<span class="tag">Non souscrit</span>':'<span class="muted">Non concerné</span>'}</td><td><span class="tag ${r[1]}">${r[0]}</span></td></tr>`}).join('')}</table></section>
+  <p class="muted small" style="margin-top:12px">L'indice examen est une estimation calculée sur les séquences de conduite. La décision de présenter un élève revient à son moniteur.</p>`},
+
+parents:()=>`
+ <div class="grid k4 mb">
+  ${kpi('heart','Familles abonnées',FAMILLES,'<span class="up">+ 3</span> en novembre')}
+  ${kpi('euro','Revenus du mois',euro(aac),PRIX_AAC+' € par famille et par mois')}
+  ${kpi('users','Adoption','74 %','25 des 34 élèves en conduite accompagnée')}
+  ${kpi('route','Distance accompagnée','4 180 km','en novembre, 61 trajets analysés')}
+ </div>
+ <div class="grid g21">
+  <section class="card"><div class="hd"><h2>Abonnements</h2><span class="muted small">1 à 8 sur ${FAMILLES}</span></div>
+   <table style="margin-top:8px"><tr><th>Élève</th><th>Parent référent</th><th>Depuis</th><th class="r">Distance AAC</th><th>Paiement</th></tr>
+   ${FAM.map(f=>`<tr><td><div class="who">${av(f[0])}<b>${f[0]}</b></div></td><td>${f[1]}</td><td>${f[2]}</td><td class="r num">${f[3].toLocaleString('fr-FR')} km</td><td><span class="tag green">À jour</span></td></tr>`).join('')}</table></section>
+  <section class="card"><div class="hd"><h2>Familles à inviter</h2><span class="tag plain">9</span></div><div class="bd">
+   <p class="muted" style="margin-bottom:6px">Élèves en conduite accompagnée sans l'option.</p>
+   ${['Chloé Mercier','Arthur Blanc','Lina Benali','Noé Rousseau'].map(n=>`<div class="rowline"><div class="who">${av(n)}<b>${n}</b></div><button class="btn sec sm" data-toast="Invitation envoyée à la famille ${n.split(' ')[1]}">Inviter</button></div>`).join('')}
+   <button class="btn pri" style="width:100%;margin-top:14px" data-toast="9 invitations envoyées">${ic('send')}Inviter les 9 familles</button></div></section>
+ </div>`,
+
+rentabilite:()=>{const m=[['Juin',-170],['Juil',-45],['Août',55],['Sept',130],['Oct',230],['Nov',305]],W=460,H=226,z=118,k=.27;
+ return `<div class="grid g11 mb">
+  <section class="card"><div class="hd"><h2>Novembre, ${VEHICULES} véhicules équipés</h2></div><table class="roi" style="margin-top:6px">
+   <tr><td>Abonnement VisionPermis<div class="muted small">${PRIX_ABO} € HT par véhicule</div></td><td class="num neg">${euro(-abo)}</td></tr>
+   <tr><td>Option Mode Parents<div class="muted small">${FAMILLES} familles à ${PRIX_AAC} €</div></td><td class="num pos">+ ${euro(aac)}</td></tr>
+   <tr><td>Carburant économisé<div class="muted small">Éco-conduite et temps au ralenti</div></td><td class="num pos">+ ${euro(carb)}</td></tr>
+   <tr><td>Assurance flotte<div class="muted small">Remise liée à la baisse des sinistres</div></td><td class="num pos">+ ${euro(ass)}</td></tr>
+   <tr class="tot"><td>Bilan net du mois</td><td class="num pos">+ ${euro(net)}</td></tr></table></section>
+  <section class="card"><div class="hd"><h2>Bilan net par mois</h2><span class="muted small">Depuis la mise en service</span></div><div class="bd">
+   <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Bilan net mensuel de juin à novembre, positif depuis août">
+   <line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="#9FB3C8"/>
+   ${m.map((r,i)=>{const x=22+i*74,h=Math.abs(r[1])*k,y=r[1]>=0?z-h:z;return `<rect x="${x}" y="${y}" width="46" height="${h}" rx="5" fill="${r[1]>=0?'#18B7A0':'#E58B8B'}"/>
+    <text x="${x+23}" y="${r[1]>=0?y-7:y+h+15}" text-anchor="middle" font-size="12" font-weight="700" fill="#102A43">${r[1]>0?'+ ':''}${euro(r[1])}</text><text x="${x+23}" y="${H-4}" text-anchor="middle" font-size="12" fill="#627D98">${r[0]}</text>`}).join('')}</svg>
+   <p class="muted small" style="margin-top:8px">L'abonnement est couvert depuis août, à partir de ${Math.ceil(PRIX_ABO/PRIX_AAC)} familles abonnées par véhicule.</p></div></section>
+ </div>
+ <section class="card"><div class="hd"><h2>Votre abonnement</h2><button class="btn sec sm" data-toast="Facture de novembre téléchargée">Télécharger la facture</button></div><div class="bd">
+  <div class="rowline"><span>Formule</span><b>VisionPermis, ${VEHICULES} véhicules</b></div>
+  <div class="rowline"><span>Inclus</span><span>Caméras, plateforme, applications élève et parents, support sous 48 h</span></div>
+  <div class="rowline"><span>Montant mensuel</span><b class="num">${euro(abo)} HT</b></div>
+  <div class="rowline"><span>Prochaine facture</span><span>1er décembre 2026</span></div></div></section>`},
+
+confidentialite:()=>`
+ <div class="grid g11 mb">
+  <section class="card"><div class="hd"><h2>Cadre d'usage</h2></div><div class="bd">
+   <div class="rowline"><span>Charte anti-surveillance signée par les moniteurs</span><span class="tag green">4 sur 4</span></div>
+   <div class="rowline"><span>Accords des élèves majeurs</span><span class="tag green">14 sur 14</span></div>
+   <div class="rowline"><span>Double accord parental, élèves mineurs</span><span class="tag amber">33 sur 34</span></div>
+   <div class="rowline"><span>Analyse d'impact (AIPD)</span><span class="tag green">Validée le 12 septembre</span></div>
+   <button class="btn sec sm" style="margin-top:12px" data-toast="Relance envoyée aux parents de Chloé Mercier">Relancer l'accord manquant</button></div></section>
+  <section class="card"><div class="hd"><h2>Conservation des données</h2></div><div class="bd">
+   <div class="rowline"><span>Séquences vidéo</span><b>Supprimées après 30 jours</b></div>
+   <div class="rowline"><span>Vidéo hors incident</span><b>Jamais envoyée, traitée dans le véhicule</b></div>
+   <div class="rowline"><span>Scores et progression</span><b>Jusqu'à la fin de la formation</b></div>
+   <div class="rowline"><span>Prochaine suppression automatique</span><b>Cette nuit, 212 séquences</b></div></div></section>
+ </div>
+ <section class="card mb"><div class="hd"><h2>Journal des accès aux vidéos</h2><button class="btn sec sm" data-toast="Journal exporté">Exporter</button></div>
+  <table style="margin-top:8px"><tr><th>Date</th><th>Compte</th><th>Action</th><th>Élève concerné</th></tr>
+  ${[['Aujourd\'hui, 14:12','Karim Benali, moniteur','Replay partagé à l\'élève','Inès Moreau'],['Aujourd\'hui, 11:58','Sophie Laurent, monitrice','Séquence consultée','Hugo Bernard'],['Hier, 18:40','Sophie Martin, parent','Bilan de trajet consulté','Léa Martin'],['Hier, 16:05','Karim Benali, moniteur','Séquence écartée du bilan','Tom Leroy']].map(r=>`<tr><td class="num">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table></section>
+ <div class="banner" style="background:var(--tealbg);color:var(--teald)">${ic('lock')}<div>Votre espace ne contient aucun score, classement ou statistique par moniteur. Les vidéos servent uniquement à la pédagogie.</div></div>`
+};
+document.addEventListener('input',e=>{if(e.target.id==='q'){const q=e.target.value.toLowerCase();document.querySelectorAll('tr[data-n]').forEach(r=>r.hidden=!r.dataset.n.includes(q))}});
+startApp(routes,shell,'accueil');
+</script>
+</body>
+</html>

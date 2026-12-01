@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VisionPermis, espace moniteur</title>
+<style>
+:root{--ink:#102A43;--ink2:#334E68;--muted:#627D98;--faint:#9FB3C8;--line:#E3E9F0;--bg:#F4F7FA;--soft:#F1F5F9;
+--teal:#18B7A0;--teald:#0C7F6F;--tealbg:#E6F7F4;--cyan:#29C6D1;--amber:#F59E0B;--amberd:#9A6200;--amberbg:#FFF4DE;--red:#D64545;--redbg:#FCEBEB;--green:#1F9D78}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.logo svg{width:30px;height:30px;flex:none}
+.logo span{color:var(--teal)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 14px;border-radius:9px;font-weight:600;font-size:13.5px;background:var(--ink);color:#fff;white-space:nowrap}
+.btn:hover{background:#0B2036}
+.btn.pri{background:var(--teal);color:#fff}.btn.pri:hover{background:#12A590}
+.btn.sec{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.btn.sec:hover{background:var(--soft)}
+.btn.sm{height:30px;padding:0 10px;font-size:12.5px;border-radius:7px}
+.btn.block{width:100%;height:46px;font-size:15px;border-radius:12px}
+.btn .ico{width:17px;height:17px}
+
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--ink2)}
+.tag:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.tag.plain:before{display:none}
+.tag.green{background:var(--tealbg);color:var(--teald)}.tag.amber{background:var(--amberbg);color:var(--amberd)}.tag.red{background:var(--redbg);color:var(--red)}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(16,42,67,.04)}
+.card .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 0}
+.card .hd h2{font-size:15px;font-weight:650}
+.card .bd{padding:14px 18px 18px}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:10px 18px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 18px;border-bottom:1px solid var(--soft);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}tr.click:hover td{background:#FAFCFD}
+.r{text-align:right}
+
+.av{width:34px;height:34px;border-radius:50%;background:#DCEEFB;color:#1B4B72;display:inline-grid;place-items:center;font-weight:700;font-size:12.5px;flex:none}
+.av.t{background:var(--tealbg);color:var(--teald)}
+.who{display:flex;align-items:center;gap:10px}
+.who b{display:block;font-weight:600;white-space:nowrap}
+
+.meter{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--teal);border-radius:3px}
+.meter i.low{background:var(--amber)}
+.skill{margin-bottom:14px}.skill:last-child{margin-bottom:0}
+.skill div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-bottom:6px}
+.skill b{white-space:nowrap}
+
+/* Lecteur de séquence */
+.vid{position:relative;border-radius:12px;overflow:hidden;background:#0B1B2B;aspect-ratio:1026/403}
+.vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 60%}
+.vid.playing img{animation:drive 6s ease-in-out infinite alternate}
+@keyframes drive{to{transform:scale(1.07)}}
+.vid .box{position:absolute;border:2px solid;border-radius:4px}
+.vid .box span{position:absolute;right:-2px;bottom:100%;padding:1px 6px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap;border-radius:3px 3px 0 0}
+.vid .lane{position:absolute;inset:0;width:100%;height:100%}
+.vid .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:8px 10px;font-size:11px;font-weight:600;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);background:linear-gradient(rgba(0,0,0,.35),transparent)}
+.vid .pp{position:absolute;inset:0;display:grid;place-items:center}
+.vid .pp span{width:56px;height:56px;border-radius:50%;background:rgba(16,42,67,.72);display:grid;place-items:center;color:#fff}
+.vid .pp .ico{width:24px;height:24px;fill:#fff;stroke:none;margin-left:3px}
+.vid.playing .pp span{opacity:0}
+.vid .prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}
+.vid .prog i{display:block;height:100%;width:0;background:var(--teal)}
+.vid.playing .prog i{width:100%;transition:width 12s linear}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fact{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:var(--soft);font-size:12.5px;font-weight:600}
+.fact small{font-weight:500;color:var(--muted);font-size:12px}
+.fact.bad{background:var(--redbg);color:var(--red)}.fact.ok{background:var(--tealbg);color:var(--teald)}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;font-weight:600;font-size:13.5px;opacity:0;pointer-events:none;transition:.2s;z-index:50;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(16,42,67,.25)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast .ico{color:var(--teal);width:18px;height:18px}
+@media (prefers-reduced-motion:reduce){.vid.playing img{animation:none}}
+.top{display:flex;align-items:center;gap:28px;height:64px;padding:0 28px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
+.tabs{display:flex;gap:4px;height:100%}
+.tabs a{display:flex;align-items:center;gap:9px;padding:0 14px;color:#B8C7D6;font-weight:600;border-bottom:3px solid transparent;border-top:3px solid transparent}
+.tabs a[aria-current=page]{color:#fff;border-bottom-color:var(--teal)}
+.top .sp{flex:1}
+.vchip{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:17px;background:rgba(255,255,255,.08);font-size:13px;font-weight:600}
+.vchip i{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.top .who .muted{color:#9FB3C8}
+.page{padding:26px 28px 48px;max-width:1280px;margin:0 auto}
+.ph{display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.ph h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.ph .sp{flex:1}
+.backl{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-weight:600;margin-bottom:12px}
+.backl .ico{width:17px;height:17px}
+.grid{display:grid;gap:18px;align-items:start}
+.g21{grid-template-columns:2fr 1fr}.g32{grid-template-columns:3fr 2fr}.g3{grid-template-columns:repeat(3,1fr)}
+.stack{display:grid;gap:18px}
+.slot{display:grid;grid-template-columns:64px 1fr auto auto;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--soft)}
+.slot:last-child{border-bottom:0}
+.slot .t{font-weight:700;font-size:15px}
+.slot.now{background:#F3FBFA;box-shadow:inset 3px 0 0 var(--teal)}
+.slot.past .t{color:var(--muted)}
+.bigscore{display:flex;align-items:baseline;gap:4px;font-weight:700;font-size:34px;letter-spacing:-.02em}
+.bigscore small{font-size:14px;font-weight:600;color:var(--muted)}
+.tl{position:relative;height:58px;margin:18px 8px 4px}
+.tl:before{content:"";position:absolute;left:0;right:0;top:15px;height:6px;border-radius:3px;background:var(--soft)}
+.tl button{position:absolute;top:4px;width:28px;height:28px;margin-left:-14px;border-radius:50%;border:3px solid #fff;color:#fff;font-weight:700;font-size:12px;text-align:center;box-shadow:0 1px 3px rgba(16,42,67,.3)}
+.tl button.red{background:var(--red)}.tl button.amber{background:var(--amber)}.tl button.green{background:var(--green)}
+.tl button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.tl button span{position:absolute;top:32px;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tl .e{position:absolute;top:36px;font-size:11.5px;color:var(--faint)}
+.seq{display:flex;align-items:center;gap:12px;width:100%;padding:11px 18px;border-bottom:1px solid var(--soft)}
+.seq:last-child{border-bottom:0}
+.seq:hover{background:#FAFCFD}
+.seq[aria-pressed=true]{background:#F3FBFA;box-shadow:inset 3px 0 0 var(--teal)}
+.seq .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;flex:none}
+.seq .n.red{background:var(--red)}.seq .n.amber{background:var(--amber)}.seq .n.green{background:var(--green)}
+.seq b{display:block;font-weight:600}
+.seq .sp{flex:1}
+.chain{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:4px}
+.chain li{position:relative;padding:34px 12px 0 0}
+.chain li:before{content:counter(s);counter-increment:s;position:absolute;top:0;left:0;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--muted);font-weight:700;font-size:12px;display:grid;place-items:center;z-index:1}
+.chain{counter-reset:s}
+.chain li:after{content:"";position:absolute;top:11px;left:24px;right:0;height:2px;background:var(--line)}
+.chain li:last-child:after{display:none}
+.chain li.k:before{background:var(--teal);color:#fff}
+.chain small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.chain b{font-weight:600;font-size:13px;line-height:1.35;display:block}
+textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;line-height:1.5}
+textarea:focus{outline:2px solid var(--cyan);border-color:transparent}
+.ecard{padding:16px;display:block}
+.ecard:hover{border-color:var(--faint)}
+.ecard .who{margin-bottom:14px}
+.ecard .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.ecard .sc{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.rowline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--soft)}
+.rowline:last-child{border-bottom:0}.rowline:first-child{padding-top:0}
+@media (max-width:1000px){.g21,.g32{grid-template-columns:1fr}.g3{grid-template-columns:1fr 1fr}.chain{grid-template-columns:1fr}.chain li{padding:0 0 14px 36px}.chain li:after{display:none}.vchip{display:none}}
+@media (max-width:640px){.top{padding:0 14px;gap:12px}.top .who div{display:none}.page{padding:16px}.g3{grid-template-columns:1fr}.slot{grid-template-columns:52px 1fr;}.card{overflow:auto}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const IMG_ROAD="road.jpg";
+/* Tarifs et hypothèses (modifiable) */
+const PRIX_ABO=109, VEHICULES=5, FAMILLES=25, PRIX_AAC=25, GAIN_CARBURANT=25, GAIN_ASSURANCE=20;
+const ECOLE='École de conduite Horizon', JOUR='Vendredi 27 novembre';
+
+const P={home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',car:'M5 17h14M4 17v-4l2-5a2 2 0 0 1 2-1h8a2 2 0 0 1 2 1l2 5v4M7 17v2M17 17v2M5 13h14',
+users:'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 20v-1a4 4 0 0 0-3-3.9M15.5 4.1a3.5 3.5 0 0 1 0 6.8',
+heart:'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',shield:'M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM9 12l2 2 4-4',
+chart:'M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-7',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',play:'M7 4l13 8-13 8z',bell:'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-4-4',chev:'M9 6l6 6-6 6',back:'M15 6l-6 6 6 6',check:'M5 12l5 5 9-10',alert:'M12 4l9 16H3zM12 10v4M12 17v.5',
+route:'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7',
+bulb:'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0',
+book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11',euro:'M17 6a7 7 0 1 0 0 12M4 10h9M4 14h9',video:'M3 7h12v10H3zM15 10l6-3v10l-6-3',
+send:'M4 12l16-8-6 16-3-7z',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3'};
+const ic=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const LOGO=`<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#18B7A0"/><path d="M8 10l8 13 8-13" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 9v5" stroke="#102A43" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const logo=()=>`<div class="logo">${LOGO}<div>Vision<span>Permis</span></div></div>`;
+const euro=n=>(n<0?'− ':'')+Math.abs(Math.round(n)).toLocaleString('fr-FR')+' €';
+const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2);
+const av=(n,c='')=>`<span class="av ${c}">${ini(n)}</span>`;
+const prenom=n=>n.split(' ')[0];
+const tone=s=>s>=75?'green':s>=60?'amber':'red';
+
+/* Types de séquences : traduction pédagogique d'un événement */
+const TYPES={
+ ligne:{sev:'red',titre:'Franchissement de ligne',court:'Ligne franchie',v:42,lieu:'Bd de Magenta',
+  ctx:'42 km/h, courbe à gauche, voie de gauche libre. 3e fois en 4 leçons.',interp:'Contrôle latéral insuffisant en courbe',comp:'Positionnement du véhicule',c:0,
+  exo:'Regarder loin dans la courbe',conseil:'En courbe, porte ton regard vers la sortie du virage, pas juste devant le capot. La voiture suit le regard.',
+  neutre:'La voiture a mordu la ligne de gauche dans une courbe.',facts:[['Regard','près du capot','bad'],['Trajectoire','écart de 40 cm','bad'],['Clignotant','non requis','']]},
+ distance:{sev:'amber',titre:'Distance de sécurité trop courte',court:'Distance courte',v:68,lieu:'Quai de Jemmapes',
+  ctx:'68 km/h, 0,9 seconde derrière le véhicule de devant pendant 14 secondes.',interp:'Freinage du trafic mal anticipé',comp:'Partage de la route',c:2,
+  exo:'La règle des 2 secondes',conseil:'Choisis un repère fixe. Quand la voiture de devant le passe, compte « un crocodile, deux crocodiles » avant de le passer aussi.',
+  neutre:'La voiture a suivi le véhicule de devant à moins d\'une seconde.',facts:[['Intervalle','0,9 s','bad'],['Durée','14 s',''],['Freinage','aucun','']]},
+ angle:{sev:'red',titre:'Angle mort non contrôlé',court:'Angle mort',v:50,lieu:'Av. de Flandre',
+  ctx:'Changement de voie à 50 km/h, clignotant mis, aucune rotation de la tête.',interp:'Prise d\'information incomplète avant de se déporter',comp:'Changement de direction',c:1,
+  exo:'Routine rétro, clignotant, angle mort',conseil:'Avant chaque déport : rétro intérieur, rétro extérieur, clignotant, puis un vrai coup d\'œil par-dessus l\'épaule.',
+  neutre:'Un changement de voie s\'est fait sans coup d\'œil dans l\'angle mort.',facts:[['Rétroviseurs','contrôlés','ok'],['Clignotant','activé','ok'],['Angle mort','non contrôlé','bad']]},
+ suivi:{sev:'green',titre:'Distance de sécurité maintenue',court:'Bonne distance',v:64,lieu:'Bd périphérique',
+  ctx:'64 km/h, intervalle de 2,4 secondes tenu pendant 3 minutes de trafic dense.',interp:'Bonne anticipation du trafic',comp:'Partage de la route',c:2,
+  exo:'Point validé',conseil:'C\'est exactement la bonne distance. Garde ce réflexe quand le trafic se resserre.',
+  neutre:'La distance de sécurité a été tenue dans un trafic dense.',facts:[['Intervalle','2,4 s','ok'],['Durée','3 min','ok'],['Allure','régulière','ok']]},
+ voie:{sev:'green',titre:'Changement de voie réussi',court:'Changement de voie',v:55,lieu:'Av. Jean Jaurès',
+  ctx:'55 km/h, contrôles complets, créneau de 4 secondes.',interp:'Routine de contrôle complète',comp:'Changement de direction',c:1,
+  exo:'Point validé',conseil:'Rétros, clignotant, angle mort : tout y est. À refaire pareil à chaque fois.',
+  neutre:'Un changement de voie a été fait avec tous les contrôles.',facts:[['Rétroviseurs','contrôlés','ok'],['Clignotant','activé','ok'],['Angle mort','contrôlé','ok']]}
+};
+const COMP=['Maîtriser le véhicule','Circuler en conditions normales','Conditions difficiles et partage de la route','Conduite autonome, sûre et économique'];
+const ELEVES=[
+ {nom:'Léa Martin',f:'AAC',h:18,lecon:12,score:72,idx:68,mp:1,ev:[[8,'ligne'],[19,'distance'],[27,'suivi'],[34,'angle'],[46,'voie']],comp:[82,71,58,64],histo:[54,58,61,60,66,69,70,72]},
+ {nom:'Hugo Bernard',f:'B',h:28,lecon:24,score:88,idx:91,mp:0,ev:[[14,'voie'],[31,'distance'],[49,'suivi']],comp:[94,90,83,86],histo:[70,74,78,80,83,85,86,88]},
+ {nom:'Inès Moreau',f:'AAC',h:24,lecon:19,score:81,idx:84,mp:1,ev:[[11,'angle'],[25,'suivi'],[40,'voie']],comp:[90,84,72,78],histo:[62,66,70,73,75,78,80,81]},
+ {nom:'Tom Leroy',f:'AAC',h:6,lecon:6,score:49,idx:47,mp:1,ev:[[6,'ligne'],[17,'ligne'],[29,'distance'],[41,'angle']],comp:[55,42,30,35],histo:[38,41,40,44,47,49]},
+ {nom:'Emma Lefèvre',f:'AAC',h:11,lecon:9,score:61,idx:52,mp:1,ev:[[9,'distance'],[22,'ligne'],[38,'voie']],comp:[70,58,44,50],histo:[45,48,52,55,57,58,60,61]},
+ {nom:'Nathan Garcia',f:'AAC',h:20,lecon:17,score:77,idx:73,mp:1,ev:[[12,'suivi'],[30,'angle']],comp:[86,78,66,70],histo:[58,62,65,69,71,74,76,77]},
+ {nom:'Sarah Cohen',f:'AAC',h:16,lecon:13,score:70,idx:64,mp:1,ev:[[10,'angle'],[33,'distance']],comp:[80,70,55,62],histo:[50,55,58,62,64,67,69,70]},
+ {nom:'Camille Dubois',f:'B',h:14,lecon:11,score:66,idx:58,mp:0,ev:[],comp:[76,64,50,57],histo:[]},
+ {nom:'Lucas Fontaine',f:'B',h:31,lecon:27,score:85,idx:89,mp:0,ev:[],comp:[92,88,80,82],histo:[]},
+ {nom:'Chloé Mercier',f:'AAC',h:9,lecon:8,score:58,idx:45,mp:0,ev:[],comp:[66,55,40,46],histo:[]},
+ {nom:'Yanis Haddad',f:'B',h:22,lecon:19,score:79,idx:76,mp:0,ev:[],comp:[88,80,68,72],histo:[]},
+ {nom:'Jules Perrin',f:'AAC',h:26,lecon:22,score:83,idx:86,mp:1,ev:[],comp:[91,86,75,80],histo:[]}
+];
+const reco=i=>i>=80?['Prêt à être présenté','green']:i>=60?['Encore quelques leçons','amber']:['Trop tôt',''];
+
+/* Image de la séquence + détections */
+const BOX={distance:[47.8,37,15.4,34,'0,9 s'],suivi:[47.8,37,15.4,34,'2,4 s'],angle:[86,37,14,29,'Voie de droite'],voie:[86,37,14,29,'Voie libre, 4 s']};
+function video(type,playing,time){
+  const t=TYPES[type],col={red:'#D64545',amber:'#F59E0B',green:'#1F9D78'}[t.sev],b=BOX[type];
+  const det=b?`<div class="box" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%;border-color:${col}"><span style="background:${col}">${b[4]}</span></div>`
+   :`<svg class="lane" viewBox="0 0 1026 403" preserveAspectRatio="none"><path d="M300 350L470 228" stroke="${col}" stroke-width="7" stroke-linecap="round" opacity=".9"/></svg><div class="box" style="left:26%;top:60%;width:14%;height:26%;border-color:${col}"><span style="background:${col}">Ligne franchie</span></div>`;
+  return `<div class="vid ${playing?'playing':''}"><img src="${IMG_ROAD}" alt="Vue caméra route : ${t.titre}" style="${type==='ligne'?'object-position:30% 50%':''}">${det}
+   <div class="hud"><span>${time?time+', ':''}${t.lieu}</span><span class="num">${t.v} km/h</span></div>
+   <button class="pp" data-act="play" aria-label="${playing?'Mettre en pause':'Lire la séquence'}"><span>${ic('play')}</span></button><div class="prog"><i></i></div></div>`;
+}
+const facts=type=>`<div class="facts">${TYPES[type].facts.map(f=>`<span class="fact ${f[2]}"><small>${f[0]}</small>${f[1]}</span>`).join('')}</div>`;
+const meters=v=>COMP.map((c,i)=>`<div class="skill"><div><span>${c}</span><b class="num">${v[i]} %</b></div><div class="meter"><i class="${v[i]<60?'low':''}" style="width:${v[i]}%"></i></div></div>`).join('');
+function lineChart(d,w=320,h=120){
+  const mn=Math.min(...d)-8,mx=Math.max(...d)+6,x=i=>14+i*(w-28)/(d.length-1),y=v=>h-22-(v-mn)/(mx-mn)*(h-40);
+  const pts=d.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Score de ${d[0]} à ${d[d.length-1]} sur ${d.length} leçons">
+   <polygon points="${x(0)},${h-22} ${pts} ${x(d.length-1)},${h-22}" fill="#18B7A0" opacity=".1"/><polyline points="${pts}" fill="none" stroke="#18B7A0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+   ${d.map((v,i)=>i===d.length-1?`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="#fff" stroke="#18B7A0" stroke-width="2.5"/><text x="${x(i)}" y="${y(v)-10}" text-anchor="end" font-size="12" font-weight="700" fill="#102A43">${v}</text>`:'').join('')}
+   <text x="${x(0)}" y="${y(d[0])-9}" font-size="11" fill="#627D98">${d[0]}</text>
+   <line x1="14" x2="${w-14}" y1="${h-22}" y2="${h-22}" stroke="#E3E9F0"/><text x="14" y="${h-6}" font-size="11" fill="#627D98">Leçon ${1}</text><text x="${w-14}" y="${h-6}" text-anchor="end" font-size="11" fill="#627D98">Dernière leçon</text></svg>`;
+}
+function ring(v,size=92,stroke=9,track='#1E3F5E'){const r=(size-stroke)/2,c=2*Math.PI*r;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${track}" stroke-width="${stroke}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#18B7A0" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${v/100*c} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`}
+
+function toast(t){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}
+  e.innerHTML=ic('check')+t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
+
+/* Mini routeur par ancre : #/ecran/param */
+const UI={play:false};
+function startApp(routes,shell,def){
+  const draw=()=>{const hh=location.hash.replace(/^#\/?/,'')||def,cut=hh.search(/[-\/]/),name=cut<0?hh:hh.slice(0,cut),arg=cut<0?undefined:hh.slice(cut+1);const fn=routes[name]||routes[def];
+    document.getElementById('app').innerHTML=shell(name in routes?name:def,fn(arg),arg);
+    if(UI.play)requestAnimationFrame(()=>{const v=document.querySelector('.vid');if(v){v.classList.remove('playing');void v.offsetWidth;v.classList.add('playing')}})};
+  window.redraw=draw;
+  window.addEventListener('hashchange',()=>{UI.play=false;draw();window.scrollTo(0,0);const s=document.querySelector('.scroll');if(s)s.scrollTop=0});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-toast],[data-act]');if(!b)return;const d=b.dataset;
+    if(d.toast)toast(d.toast);
+    if(d.act==='play'){UI.play=!UI.play;draw()}
+    else if(d.act&&window.ACT&&ACT[d.act]){ACT[d.act](d);draw()}
+    if(d.go){location.hash='#'+d.go}});
+  draw();
+}
+
+const MOI='Karim Benali';
+const PLAN=[['08:00',3,'fait'],['09:00',4,'fait'],['10:00',2,'fait'],['11:00',1,'fait'],['14:00',0,'bilan'],['15:15',5,'suite'],['16:15',6,'venir'],['17:15',null,'rdv']];
+const MES=[0,1,2,3,4,5,6];
+const VAL={};
+window.ACT={valider:d=>{VAL[d.e]=1}};
+const fl=e=>e.f==='AAC'?'conduite accompagnée':'permis B';
+const formule=e=>e.f==='AAC'?'Conduite accompagnée':'Permis B';
+const erreurs=e=>e.ev.filter(x=>TYPES[x[1]].sev!=='green');
+
+function shell(cur,body){
+  const tab=cur==='planning'||cur==='lecon'?'planning':'eleves';
+  return `<header class="top">${logo()}<nav class="tabs" aria-label="Navigation">
+   <a href="#planning" ${tab==='planning'?'aria-current="page"':''}>${ic('cal')}Planning</a><a href="#eleves" ${tab==='eleves'?'aria-current="page"':''}>${ic('users')}Mes élèves</a></nav>
+   <span class="sp"></span><div class="vchip"><i></i>Clio V GK-214-TR, caméra connectée</div>
+   <div class="who">${av(MOI,'t')}<div><b>${MOI}</b><span class="muted small">Moniteur</span></div></div></header><main class="page">${body}</main>`;
+}
+
+const routes={
+planning:()=>{const next=ELEVES[5];
+ return `<div class="ph"><div><h1>Bonjour Karim</h1><p class="muted">${JOUR}, 5 leçons terminées sur 7</p></div><span class="sp"></span>${VAL[0]?'':'<span class="tag amber">1 bilan à valider</span>'}</div>
+ <div class="grid g21"><section class="card"><div class="hd" style="padding-bottom:12px"><h2>Mes leçons du jour</h2></div>
+  ${PLAN.map(([h,i,st])=>{if(st==='rdv')return `<div class="slot"><span class="t num">${h}</span><div class="who"><span class="av">${ic('heart')}</span><div><b>Rendez-vous pédagogique, famille Moreau</b><span class="muted small">Point d'étape conduite accompagnée, à l'agence</span></div></div><span class="tag">À venir</span><span></span></div>`;
+   const e=ELEVES[i],done=st==='fait'||(st==='bilan'&&VAL[i]);
+   const tag=done?'<span class="tag green">Bilan envoyé</span>':st==='bilan'?'<span class="tag amber">Bilan à valider</span>':st==='suite'?'<span class="tag green">Dans 10 min</span>':'<span class="tag">À venir</span>';
+   const act=done?`<a class="btn sec sm" href="#lecon-${i}-0">Revoir</a>`:st==='bilan'?`<a class="btn pri sm" href="#lecon-${i}-0">Ouvrir le bilan</a>`:`<a class="btn sec sm" href="#eleve-${i}">Fiche élève</a>`;
+   return `<div class="slot ${st==='suite'?'now':done?'past':''}"><span class="t num">${h}</span><div class="who">${av(e.nom)}<div><b>${e.nom}</b><span class="muted small">Leçon n° ${e.lecon+(st==='suite'||st==='venir'?1:0)}, ${fl(e)}${done||st==='bilan'?', score '+e.score:''}</span></div></div>${tag}${act}</div>`}).join('')}</section>
+  <div class="stack"><section class="card"><div class="hd"><h2>À préparer pour ${prenom(next.nom)}</h2><span class="muted small">15:15</span></div><div class="bd">
+    <p class="muted" style="margin-bottom:12px">Relevé sur ses 2 dernières leçons et son trajet accompagné de dimanche.</p>
+    ${[['angle','2 fois en leçon, 1 fois en trajet accompagné'],['distance','1 fois en trajet accompagné']].map(r=>`<div class="rowline"><div><b>${TYPES[r[0]].comp}</b><div class="muted small">${TYPES[r[0]].titre}, ${r[1]}</div></div></div>`).join('')}
+    <div class="rowline"><div><b>Exercice suggéré</b><div class="muted small">${TYPES.angle.exo}, sur l'avenue de Flandre</div></div></div>
+    <a class="btn sec" style="width:100%;margin-top:14px" href="#eleve-5">Ouvrir la fiche de ${prenom(next.nom)}</a></div></section>
+   <section class="card"><div class="hd"><h2>Votre charte</h2></div><div class="bd"><p class="muted">Les séquences servent à expliquer une erreur à l'élève. Elles ne sont ni notées ni transmises à la direction pour vous évaluer. Vous pouvez écarter une séquence d'un bilan.</p></div></section></div></div>`},
+
+lecon:arg=>{const [i,k]=(arg||'0-0').split('-').map(Number),e=ELEVES[i],[min,type]=e.ev[k],t=TYPES[type],err=erreurs(e).length,ok=VAL[i]||PLAN.find(p=>p[1]===i&&p[2]==='fait');
+ const hh=PLAN.find(p=>p[1]===i)?.[0]||'14:00', clock=m=>{const [H,M]=hh.split(':').map(Number),tot=H*60+M+m;return String(Math.floor(tot/60)).padStart(2,'0')+':'+String(tot%60).padStart(2,'0')};
+ return `<a class="backl" href="#planning">${ic('back')}Planning</a>
+ <div class="ph">${av(e.nom)}<div><h1>${e.nom}</h1><p class="muted">Leçon n° ${e.lecon}, aujourd'hui de ${hh} à ${clock(55)}, ${fl(e)}</p></div><span class="sp"></span>
+  <div style="text-align:right"><div class="bigscore num">${e.score}<small>/ 100</small></div><span class="muted small">${e.ev.length} séquences, ${err} à revoir</span></div></div>
+ <div class="grid g32"><div class="stack">
+  <section class="card"><div class="bd" style="padding-top:18px">${video(type,UI.play,clock(min))}${facts(type)}
+   <div class="tl">${e.ev.map((x,j)=>`<button class="${TYPES[x[1]].sev}" style="left:${x[0]/55*100}%" data-go="lecon-${i}-${j}" aria-pressed="${j===k}" aria-label="${TYPES[x[1]].titre}">${j+1}<span>${clock(x[0])}</span></button>`).join('')}</div></div></section>
+  <section class="card"><div class="hd"><h2>De l'alerte au conseil</h2><span class="tag ${t.sev}">${t.sev==='green'?'Point réussi':'À revoir'}</span></div><div class="bd"><ol class="chain">
+   <li><small>Événement</small><b>${t.titre}</b></li><li><small>Contexte</small><b>${t.ctx}</b></li><li class="k"><small>Interprétation</small><b>${t.interp}</b></li><li class="k"><small>Compétence du livret</small><b>${t.comp}</b></li><li class="k"><small>Exercice proposé</small><b>${t.exo}</b></li></ol>
+   <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap"><button class="btn sec sm" data-toast="Replay partagé à ${prenom(e.nom)}">${ic('send')}Partager ce replay à ${prenom(e.nom)}</button><button class="btn sec sm" data-toast="Séquence écartée du bilan">Écarter cette séquence</button></div></div></section></div>
+  <div class="stack"><section class="card"><div class="hd" style="padding-bottom:10px"><h2>Séquences retenues</h2></div>
+   ${e.ev.map((x,j)=>`<button class="seq" data-go="lecon-${i}-${j}" aria-pressed="${j===k}"><span class="n ${TYPES[x[1]].sev}">${j+1}</span><span><b>${TYPES[x[1]].titre}</b><span class="muted small">${TYPES[x[1]].comp}</span></span><span class="sp"></span><span class="muted small num">${clock(x[0])}</span></button>`).join('')}</section>
+  <section class="card"><div class="hd"><h2>Bilan pour ${prenom(e.nom)}</h2>${ok?'<span class="tag green">Envoyé</span>':''}</div><div class="bd">
+   <label class="muted small" for="note">Votre commentaire</label><textarea id="note" style="margin:6px 0 14px">Bonne leçon. ${erreurs(e)[0]?'On retravaille « '+TYPES[erreurs(e)[0][1]].exo.toLowerCase()+' » la prochaine fois.':''} ${e.ev.find(x=>TYPES[x[1]].sev==='green')?'Point fort : '+TYPES[e.ev.find(x=>TYPES[x[1]].sev==='green')[1]].titre.toLowerCase()+'.':''}</textarea>
+   ${meters(e.comp)}
+   <button class="btn pri" style="width:100%;margin-top:16px" data-act="valider" data-e="${i}" data-toast="Bilan envoyé à ${prenom(e.nom)} et au livret numérique">${ic('book')}${ok?'Renvoyer le bilan':'Valider et envoyer au livret numérique'}</button></div></section></div></div>`},
+
+eleves:()=>`<div class="ph"><div><h1>Mes élèves</h1><p class="muted">${MES.length} élèves suivis</p></div></div>
+ <div class="grid g3">${MES.map(i=>{const e=ELEVES[i],r=reco(e.idx);return `<a class="card ecard" href="#eleve-${i}"><div class="who">${av(e.nom)}<div><b>${e.nom}</b><span class="muted small">${formule(e)}, ${e.h} h</span></div></div>
+  <div class="row"><span class="muted">Score de conduite</span><span class="sc num">${e.score}</span></div><div class="meter" style="margin-bottom:14px"><i class="${e.score<60?'low':''}" style="width:${e.score}%"></i></div>
+  <div class="row" style="margin:0"><span class="tag ${r[1]}">${r[0]}</span>${e.mp?'<span class="tag plain">Mode Parents</span>':''}</div></a>`}).join('')}</div>`,
+
+eleve:arg=>{const i=+arg||0,e=ELEVES[i],r=reco(e.idx),cnt={};erreurs(e).forEach(x=>cnt[x[1]]=(cnt[x[1]]||0)+1);
+ return `<a class="backl" href="#eleves">${ic('back')}Mes élèves</a>
+ <div class="ph">${av(e.nom)}<div><h1>${e.nom}</h1><p class="muted">${formule(e)}, ${e.h} h de conduite, ${e.lecon} leçons</p></div><span class="sp"></span><span class="tag ${r[1]}">${r[0]}</span>
+  <div style="text-align:right"><div class="bigscore num">${e.idx}<small>%</small></div><span class="muted small">Indice examen</span></div></div>
+ <div class="grid g32"><div class="stack">
+  <section class="card"><div class="hd"><h2>Score de conduite</h2><span class="muted small">${e.histo.length} dernières leçons</span></div><div class="bd">${lineChart(e.histo,560,170)}</div></section>
+  <section class="card"><div class="hd"><h2>Dernières leçons</h2></div><table style="margin-top:8px"><tr><th>Date</th><th>Leçon</th><th class="r">Score</th><th>À revoir</th><th></th></tr>
+   ${['Aujourd\'hui','Mardi 24 novembre','Vendredi 20 novembre','Mardi 17 novembre'].map((d,j)=>{const s=e.histo[e.histo.length-1-j];return `<tr><td>${d}</td><td class="num">n° ${e.lecon-j}</td><td class="r num"><b>${s}</b></td><td>${Math.max(erreurs(e).length-(j?1:0)+(j>2?2:0),1)} séquences</td><td class="r">${j===0?`<a class="btn sec sm" href="#lecon-${i}-0">Voir le bilan</a>`:'<span class="muted small">Vidéos supprimées dans '+(30-[0,3,7,10][j])+' j</span>'}</td></tr>`}).join('')}</table></section></div>
+  <div class="stack"><section class="card"><div class="hd"><h2>Compétences du livret</h2></div><div class="bd">${meters(e.comp)}</div></section>
+  <section class="card"><div class="hd"><h2>Erreurs qui reviennent</h2></div><div class="bd">${Object.keys(cnt).map((k,n)=>`<div class="rowline"><div><b>${TYPES[k].titre}</b><div class="muted small">${TYPES[k].comp}</div></div><span class="tag ${TYPES[k].sev}">${Math.max(cnt[k]+2-n,2)} fois en 4 leçons</span></div>`).join('')||'<p class="muted">Aucune erreur récurrente.</p>'}</div></section>
+  ${e.mp?`<section class="card"><div class="hd"><h2>Conduite accompagnée</h2><span class="tag green">Mode Parents actif</span></div><div class="bd"><div class="rowline"><span>Distance parcourue</span><b class="num">1 240 km sur 3 000</b></div><div class="rowline"><span>Dernier trajet</span><span>Dimanche, 38 km, score 74</span></div>
+   <button class="btn sec" style="width:100%;margin-top:12px" data-toast="Conseil envoyé à la famille ${e.nom.split(' ')[1]}">${ic('send')}Envoyer un conseil aux parents</button></div></section>`:''}</div></div>`}
+};
+startApp(routes,shell,'planning');
+</script>
+</body>
+</html>
